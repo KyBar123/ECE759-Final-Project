@@ -51,6 +51,7 @@ int main(int argc, char* argv[]) {
 	//also need to pull a string out of the hash
 	****************************************************/
 
+	//timing starts here
     cudaEvent_t start;
     cudaEvent_t stop;
     cudaEventCreate(&start);
@@ -58,6 +59,7 @@ int main(int argc, char* argv[]) {
 
     cudaEventRecord(start);
 
+	//executing the kernel
     MD5BreakerKernel<<<blocks, 1024>>>(hps, cudaHash, foundPwd);
 
     cudaEventRecord(stop);
@@ -68,6 +70,11 @@ int main(int argc, char* argv[]) {
 
     cudaMemcpy(hps_local.data(), hps, blocks*sizeof(int), cudaMemcpyDeviceToHost);
     cudaMemcpy(&foundPwd_local, foundPwd, MAX_PWD_LENGTH*sizeof(uint8_t), cudaMemcpyDeviceToHost);
+	
+	//Freeing CUDA memory
+	cudaFree(hps);
+	cudaFree(cudaHash);
+	cudaFree(foundPwd);
 
     int hps_total = 0;
 
