@@ -11,11 +11,10 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 	//NOTE: I am setting up conditional for passing here 
 	//		as we will reference it outside of the done check later
 	bool flag = 0;
+	bool hashed = false;
 	
 	//Check to the global value to confirm if we should continue or bypass most of the code here
 	if(done == 0) {
-		
-		bool hashed = false;
 		
 		//CONSIDERATION: we could also look to pass in a tracking value if threadId matters don't reach far enough for us
 		//	STATUS: Not implemented yet ___ 
