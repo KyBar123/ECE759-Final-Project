@@ -11,4 +11,6 @@
 
 g++ main.cpp MD5.cpp wordGen.cpp -Wall -O3 -std=c++17 -o main -fopenmp
 
+export OMP_CANCELLATION=true
+
 ./main zzzz 1
