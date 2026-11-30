@@ -21,6 +21,6 @@ module load nvidia/cuda
 
 
 
-nvcc main.cu md5.cu -Xcompiler -O3 -Xcompiler -Wall -Xptxas -O3 -std c++17 -o cudaMD5
+nvcc main.cu MD5.cu -Xcompiler -O3 -Xcompiler -Wall -Xptxas -O3 -std c++17 -o cudaMD5
 
 ./cudaMD5 "apple"
