@@ -80,7 +80,7 @@ int main(int argc, char* argv[]) {
     duration_min = std::chrono::duration_cast<duration<double, std::ratio<60>>>(end - start);
     
     //report timig and bounding elements
-    std::cout << "Execution time: " << duration_min.count() << "\n";
+    std::cout << "Execution time: " << duration_sec.count() << "\n";
 
     //report HPS
     double hps = hashes/ (duration_ms.count()/1000);
