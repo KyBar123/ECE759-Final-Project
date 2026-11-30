@@ -4,7 +4,7 @@
 #SBATCH -o openmpSlurm-%j.out 
 #SBATCH -e openmpSlurm-%j.err
 #SBATCH -p instruction
-#SBATCH -t 0-10:00:00
+#SBATCH -t 0-00:45:00
 #SBATCH --mem=16G
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=20
