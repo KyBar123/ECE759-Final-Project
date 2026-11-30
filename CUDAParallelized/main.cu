@@ -14,9 +14,31 @@ int main(int argc, char* argv[]) {
     }
 
     std::string passcode = argv[1];
+	
+	
+	
+	//INSERT FOR OFFSET 
+	/****************
+		Writing up possible for loop set up:
+			long long limit = super large number
+			
+			Threads = X
+			Blocks = Y
+			sectionSize = X*Y;
+			
+			~~timing sections here~~
+			
+			for(int offset = 0; offset < limit; offset += sectionSize){
+				MD5BreakerKernel<<<blocks, 1024>>>(hps, offset, cudaHash, foundPwd);
+				if(foundPWD==!NULL) break;
+			}
+	
+	*****************/
 
     int * hps;
-    //this will need to be updated based on MAX_PWD_LENGTH
+    //We need to set a number high enough to reach our intended password test limit
+	//INSERT FOR OFFSET 
+	//long sectionSize = 62^7
     int threads = 62+62*62+62*62*62;
     int blocks = std::ceil((float)threads / 1024.0f);
     std::vector<int> hps_local(blocks);
@@ -27,6 +49,9 @@ int main(int argc, char* argv[]) {
     cudaMalloc((void**)&hps, sizeof(int) * blocks);
     cudaMalloc((void**)&cudaHash, 16*sizeof(uint16_t));
     cudaMalloc((void**)&foundPwd, MAX_PWD_LENGTH*sizeof(uint8_t));
+	
+	//INSERT FOR OFFSET 	//cudaMalloc((void**)&offset, sizeof(long long));
+	
 
     uint8_t md5Hash[16];
     MD5(reinterpret_cast<const uint8_t*>(passcode.data()), passcode.length(), md5Hash);
@@ -59,6 +84,8 @@ int main(int argc, char* argv[]) {
 
     cudaEventRecord(start);
 
+
+	
 	//executing the kernel
     MD5BreakerKernel<<<blocks, 1024>>>(hps, cudaHash, foundPwd);
 

@@ -6,6 +6,8 @@
 
 __device__ unsigned int done = 0;
 
+//INSERT FOR OFFSET 
+//__global__ void MD5BreakerKernel(int * hps, long long offset, uint16_t * hashedPassword, uint8_t * foundPwd)
 __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t * foundPwd)
 {
 	//loading in the password Hash into shared memory in anticipation
@@ -17,7 +19,8 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 	//		as we will reference it outside of the done check later
 	bool flag = 0;
 	bool hashed = false;
-	
+	char *wordToHash = NULL;
+	int len;
 	//Check to the global value to confirm if we should continue or bypass most of the code here
 	if(done == 0) {
 		
@@ -25,14 +28,17 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 		//	STATUS: Not implemented yet ___ 
 		long long index = threadIdx.x + blockIdx.x*blockDim.x;
 		
+		//INSERT FOR OFFSET 
+		//long long index = threadIdx.x + blockIdx.x*blockDim.x+offset;
+		
 		
 		//using index, we need to load the uint8_t with our wordGen process
 		uint8_t comp[16];
-		std::string wordToHash = "";
-		wordGen(index,wordToHash);
+
+		wordGen(index,wordToHash,len);
 		
 		//string generated, now creating the hash
-		MD5(wordToHash, comp);	
+		MD5(reinterpret_cast<const uint8_t*>(wordToHash.data()), ((size_t)len), comp);	
 		//Insert this after calls to MD5
 		hashed = true;
 		
@@ -210,7 +216,8 @@ __host__ __device__ void MD5(const uint8_t * data, size_t length, uint8_t hash[1
     // }
 }
 
-__device__ void wordGen(long long uniqueNum, std::string word){
+//needed to modify wordGen to use a char array instead
+__device__ void wordGen(long long uniqueNum, char *word, int length){
 	/***Setting up wordGen on CUDA***/
 	/*	Current implementation appears good,
 		Will need to test later to confirm proper functionality
@@ -221,7 +228,6 @@ __device__ void wordGen(long long uniqueNum, std::string word){
 	//sub needs to be long long as it will start handling 62+62^2 ... + 62^n values based on the size of the number given
 	long long sub = 62;
 	int digits = 1;	
-	word = "";
 	
 	//we need to identify the correct amount of digits we will need to process
 	//	to do this, we track the value with sub which tracks the current expected length by totalling
@@ -241,6 +247,9 @@ __device__ void wordGen(long long uniqueNum, std::string word){
 			//std::cout << "top" << uniqueNum << " vs   " << sub << " \n ";
 	}
 	
+	//set location for char array that the pointer is looking at
+	word = malloc(digits*sizeof(char));
+	
 	//loop through the number of characters we determined by the loop above
 	for(int i = 0; i < digits; i++){
 		
@@ -253,12 +262,13 @@ __device__ void wordGen(long long uniqueNum, std::string word){
 		//this shifts the entry of i to align with char(97)=A [This is due to i needing to be 10+ to reach this
 		else sel = rem+61;
 		
-		//add character entry to word
-		word += ((char)sel);
+		//add character entry to of char array
+		word[i]=((char)sel);
 		
 		//drag to the next digit slot
 		uniqueNum = uniqueNum/62;
 	}
 	
+	length = digits;
 	//we modified the original word, now we will check how that appears.
 }
