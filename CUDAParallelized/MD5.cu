@@ -14,9 +14,13 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 	__shared__ uint16_t passwordData[16];
 	if(threadIdx.x<16) {
 		passwordData[threadIdx.x] = hashedPassword[threadIdx.x];
-		std::printf("Thread %d Loaded Hashed Password\n",threadIdx.x);
+		
 	}
 	__syncthreads();
+	
+	if(threadIdx.x==0){
+		std::printf("Loaded Hashed Password = %s \n",passwordData);
+	}
 	
 	//NOTE: I am setting up conditional for passing here 
 	//		as we will reference it outside of the done check later
@@ -46,7 +50,7 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 		//Insert this after calls to MD5
 		hashed = true;
 		
-		std::printf("Word %s was hashed to %s",wordToHash,comp);
+		std::printf("Word %s was hashed to %s \n",wordToHash,comp);
 		//with the hash created, we can now test if it matches the value in shared memory
 		//		simple process if anny part of passwordData doesnt match comp, we set flag to 0, 
 		//		and break the loop early. If they are all the same, flag will pass as 1
