@@ -20,7 +20,7 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 	bool flag = 0;
 	bool hashed = false;
 	char *wordToHash = NULL;
-	int len;
+	int len = NULL;
 	//Check to the global value to confirm if we should continue or bypass most of the code here
 	if(done == 0) {
 		
@@ -38,7 +38,7 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 		wordGen(index,wordToHash,len);
 		
 		//string generated, now creating the hash
-		MD5(reinterpret_cast<const uint8_t*>(wordToHash.data()), ((size_t)len), comp);	
+		MD5(reinterpret_cast<const uint8_t*>(wordToHash), ((size_t)len), comp);	
 		//Insert this after calls to MD5
 		hashed = true;
 		
@@ -75,7 +75,7 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 		set flag to kill event
 	************************************/
 	if(flag == 1){
-		std::cout << "Password Found! It is "+wordToHash+"!\n"; 
+		std::cout << "Password Found! It is " << wordToHash << "!\n"; 
 		//add this to if after finding password
 		done = 1;
 	}
@@ -248,7 +248,7 @@ __device__ void wordGen(long long uniqueNum, char *word, int *length){
 	}
 	
 	//set location for char array that the pointer is looking at
-	word = malloc(digits*sizeof(char));
+	word = (char*)malloc(digits*sizeof(char));
 	
 	//loop through the number of characters we determined by the loop above
 	for(int i = 0; i < digits; i++){
