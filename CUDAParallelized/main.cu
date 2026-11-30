@@ -39,7 +39,7 @@ int main(int argc, char* argv[]) {
     //We need to set a number high enough to reach our intended password test limit
 	//INSERT FOR OFFSET 
 	//long sectionSize = 62^7
-    int threads = 62;//2+62*62+62*62*62;
+    int threads = 10;//2+62*62+62*62*62;
     int blocks = std::ceil((float)threads / 1024.0f);
     std::vector<int> hps_local(blocks);
     uint8_t foundPwd_local[MAX_PWD_LENGTH];
@@ -89,7 +89,7 @@ int main(int argc, char* argv[]) {
 	
 	//executing the kernel
 	//remember to set back to 1024 later
-    MD5BreakerKernel<<<blocks, 100>>>(hps, cudaHash, foundPwd);
+    MD5BreakerKernel<<<blocks, 10>>>(hps, cudaHash, foundPwd);
 
     cudaEventRecord(stop);
     cudaEventSynchronize(stop);

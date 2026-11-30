@@ -43,7 +43,7 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 		uint8_t comp[16];
 
 		wordGen(index,wordToHash,len);
-		std::printf("Password being tested is %s !\n It's length is %d",wordToHash,len);
+		std::printf("Password being tested is %s! It's length is %d\n",wordToHash,len);
 		
 		//string generated, now creating the hash
 		MD5(reinterpret_cast<const uint8_t*>(wordToHash), ((size_t)len), comp);	
