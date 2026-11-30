@@ -1,4 +1,9 @@
+#include <iostream>
+#include <string>
+#include <cmath>
+#include <vector>
 #include "MD5.cuh"
+
 __device__ unsigned int done = 0;
 
 __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t * foundPwd)
@@ -24,7 +29,7 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 		//using index, we need to load the uint8_t with our wordGen process
 		uint8_t comp[16];
 		std::string wordToHash = "";
-		wordGen(i,wordToHash);
+		wordGen(index,wordToHash);
 		
 		//string generated, now creating the hash
 		MD5(wordToHash, comp);	
