@@ -43,7 +43,7 @@ int main(int argc, char* argv[]) {
     int blocks = std::ceil((float)threads / 1024.0f);
     std::vector<int> hps_local(blocks);
     uint8_t foundPwd_local[MAX_PWD_LENGTH];
-    uint8_t * cudaHash;
+    uint16_t * cudaHash;
     uint8_t * foundPwd;
 
     cudaMalloc((void**)&hps, sizeof(int) * blocks);
