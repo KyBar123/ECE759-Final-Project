@@ -44,29 +44,32 @@ int main(int argc, char* argv[]) {
 	bool flag = 0;
     unsigned long long halfCharLimit = 62*62*62*62*62;
     unsigned long long charLimit = halfCharLimit * halfCharLimit;
-    #pragma omp parallel for num_threads (numThreads)
-	for(unsigned long long i = 0; i < charLimit; i++){
-        //if (!flag) { //Get rid of the work for the thread if a previous one made the match
-            uint8_t comp[16];
-        wordGen(i,comp);
-        #pragma omp atomic
-        hashes++;
-		
-        bool match = 1;  //Create a match variable that each thread can use privately
-		for(int j = 0; j < 16; j++){
-			if(md5Hash[j] != comp[j]){
-				match = 0;
-			}		
-		}
-		
-		if(match){
-			std::cout << "Password Found!\n"; 
-            flag = 1;
-            #pragma omp cancel for
-		}
-        #pragma omp cancellation point for
-        //}   
-	}
+    #pragma omp parallel num_threads (numThreads)
+    {
+        #pragma omp for
+        for(unsigned long long i = 0; i < charLimit; i++){
+            //if (!flag) { //Get rid of the work for the thread if a previous one made the match
+                uint8_t comp[16];
+            wordGen(i,comp);
+            #pragma omp atomic
+            hashes++;
+            
+            bool match = 1;  //Create a match variable that each thread can use privately
+            for(int j = 0; j < 16; j++){
+                if(md5Hash[j] != comp[j]){
+                    match = 0;
+                }		
+            }
+            
+            if(match){
+                std::cout << "Password Found!\n"; 
+                flag = 1;
+                #pragma omp cancel for
+            }
+            #pragma omp cancellation point for
+            //}   
+        }
+    }
 	
 	if(!flag) std::cout << "Password NOT Found!\n"; 
 		
