@@ -75,7 +75,11 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 		set flag to kill event
 	************************************/
 	if(flag == 1){
-		std::cout << "Password Found! It is " << wordToHash << "!\n"; 
+		std::printf("Password Found! It is ");
+		for(int i = 0; i < len; i++){
+			std::printf("%s",wordToHash[i]);
+		}
+		std::printf("!\n"); 
 		//add this to if after finding password
 		done = 1;
 	}
