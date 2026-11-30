@@ -55,14 +55,14 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 		//		simple process if anny part of passwordData doesnt match comp, we set flag to 0, 
 		//		and break the loop early. If they are all the same, flag will pass as 1
 		flag = 1;
-		for(int j = 0; j < 16; j++){
-			if(passwordData[j] != comp[j]){
-				std::printf("On %s, %u didn't match expected %u\n",wordToHash,comp[j],passwordData[j]);
+		//for(int j = 0; j < 16; j++){
+			if(passwordData != comp){
+				std::printf("On %s, %s didn't match expected %s\n",wordToHash,comp,passwordData);
 				flag = 0;
 				break;
 			}
 			
-		}
+		//}
 	}
 		
 	/******************************
