@@ -39,7 +39,7 @@ int main(int argc, char* argv[]) {
     //We need to set a number high enough to reach our intended password test limit
 	//INSERT FOR OFFSET 
 	//long sectionSize = 62^7
-    int threads = 62+62*62+62*62*62;
+    int threads = 62;//2+62*62+62*62*62;
     int blocks = std::ceil((float)threads / 1024.0f);
     std::vector<int> hps_local(blocks);
     uint8_t foundPwd_local[MAX_PWD_LENGTH];
@@ -52,6 +52,7 @@ int main(int argc, char* argv[]) {
 	
 	//INSERT FOR OFFSET 	//cudaMalloc((void**)&offset, sizeof(long long));
 	
+	std::printf("Program Start!");
 
     uint8_t md5Hash[16];
     MD5(reinterpret_cast<const uint8_t*>(passcode.data()), passcode.length(), md5Hash);

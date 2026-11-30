@@ -12,7 +12,10 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 {
 	//loading in the password Hash into shared memory in anticipation
 	__shared__ uint16_t passwordData[16];
-	if(threadIdx.x<16) passwordData[threadIdx.x] = hashedPassword[threadIdx.x];
+	if(threadIdx.x<16) {
+		passwordData[threadIdx.x] = hashedPassword[threadIdx.x];
+		std::printf("Thread %d Loaded Hashed Password",threadIdx.x);
+	}
 	__syncthreads();
 	
 	//NOTE: I am setting up conditional for passing here 
