@@ -39,14 +39,14 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 		uint8_t comp[16];
 
 		wordGen(index,wordToHash,len);
-		std::printf("Password being tested is %s !\n",wordToHash);
+		std::printf("Password being tested is %s !\n It's length is %d",wordToHash,len);
 		
 		//string generated, now creating the hash
 		MD5(reinterpret_cast<const uint8_t*>(wordToHash), ((size_t)len), comp);	
 		//Insert this after calls to MD5
 		hashed = true;
 		
-		
+		std::printf("Word %s was hashed to %s",wordToHash,comp);
 		//with the hash created, we can now test if it matches the value in shared memory
 		//		simple process if anny part of passwordData doesnt match comp, we set flag to 0, 
 		//		and break the loop early. If they are all the same, flag will pass as 1
