@@ -88,7 +88,8 @@ int main(int argc, char* argv[]) {
 
 	
 	//executing the kernel
-    MD5BreakerKernel<<<blocks, 1024>>>(hps, cudaHash, foundPwd);
+	//remember to set back to 1024 later
+    MD5BreakerKernel<<<blocks, 100>>>(hps, cudaHash, foundPwd);
 
     cudaEventRecord(stop);
     cudaEventSynchronize(stop);
