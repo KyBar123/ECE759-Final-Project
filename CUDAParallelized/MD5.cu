@@ -77,12 +77,13 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 	if(flag == 1){
 		std::printf("Password Found! It is ");
 		for(int i = 0; i < len; i++){
-			std::printf("%s",wordToHash[i]);
+			std::printf("%s",wordToHash);
 		}
 		std::printf("!\n"); 
 		//add this to if after finding password
 		done = 1;
 	}
+	free(wordToHash);
 
 	
 }
