@@ -57,6 +57,7 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 		flag = 1;
 		for(int j = 0; j < 16; j++){
 			if(passwordData[j] != comp[j]){
+				std::printf("On %s, %u didn't match expected %u\n",wordToHash,comp[j],passwordData[j]);
 				flag = 0;
 				break;
 			}
