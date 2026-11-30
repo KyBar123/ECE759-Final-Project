@@ -14,7 +14,7 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 	__shared__ uint16_t passwordData[16];
 	if(threadIdx.x<16) {
 		passwordData[threadIdx.x] = hashedPassword[threadIdx.x];
-		std::printf("Thread %d Loaded Hashed Password",threadIdx.x);
+		std::printf("Thread %d Loaded Hashed Password\n",threadIdx.x);
 	}
 	__syncthreads();
 	
@@ -39,6 +39,7 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 		uint8_t comp[16];
 
 		wordGen(index,wordToHash,len);
+		std::printf("Password being tested is %s !\n",wordToHash);
 		
 		//string generated, now creating the hash
 		MD5(reinterpret_cast<const uint8_t*>(wordToHash), ((size_t)len), comp);	
@@ -78,11 +79,7 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 		set flag to kill event
 	************************************/
 	if(flag == 1){
-		std::printf("Password Found! It is ");
-		for(int i = 0; i < len; i++){
-			std::printf("%s",wordToHash);
-		}
-		std::printf("!\n"); 
+		std::printf("Password Found! It is %s !\n",wordToHash);
 		//add this to if after finding password
 		done = 1;
 	}
