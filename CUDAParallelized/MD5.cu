@@ -271,7 +271,7 @@ __device__ void wordGen(long long uniqueNum, char *word, int& length){
 		uniqueNum = uniqueNum/62;
 	}
 	
-	std::printf("Word made = %s \n",word[0]);
+	std::printf("Word made = %c \n",word[0]);
 	length = digits;
 	//we modified the original word, now we will check how that appears.
 }
