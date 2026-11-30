@@ -22,7 +22,7 @@ __global__ void MD5BreakerKernel(int * hps, uint16_t * hashedPassword, uint8_t *
 	//		as we will reference it outside of the done check later
 	bool flag = 0;
 	bool hashed = false;
-	char *wordToHash = NULL;
+	char wordToHash[10];
 	int len = NULL;
 	//Check to the global value to confirm if we should continue or bypass most of the code here
 	if(done == 0) {
@@ -251,10 +251,7 @@ __device__ void wordGen(long long uniqueNum, char *word, int& length){
 			
 			//std::cout << "top" << uniqueNum << " vs   " << sub << " \n ";
 	}
-	
-	//set location for char array that the pointer is looking at
-	word = (char*)malloc(digits*sizeof(char));
-	
+		
 	//loop through the number of characters we determined by the loop above
 	for(int i = 0; i < digits; i++){
 		
@@ -274,6 +271,7 @@ __device__ void wordGen(long long uniqueNum, char *word, int& length){
 		uniqueNum = uniqueNum/62;
 	}
 	
+	std::printf("Word made = %s \n",(char)word[0]);
 	length = digits;
 	//we modified the original word, now we will check how that appears.
 }
