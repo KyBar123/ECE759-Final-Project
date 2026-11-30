@@ -217,7 +217,7 @@ __host__ __device__ void MD5(const uint8_t * data, size_t length, uint8_t hash[1
 }
 
 //needed to modify wordGen to use a char array instead
-__device__ void wordGen(long long uniqueNum, char *word, int *length){
+__device__ void wordGen(long long uniqueNum, char *word, int length){
 	/***Setting up wordGen on CUDA***/
 	/*	Current implementation appears good,
 		Will need to test later to confirm proper functionality
