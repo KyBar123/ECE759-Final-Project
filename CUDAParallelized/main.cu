@@ -4,7 +4,7 @@
 #include <vector>
 #include "MD5.cuh"
 
-#define MAX_PWD_LENGTH 6
+#define MAX_PWD_LENGTH 3
 int main(int argc, char* argv[]) {
 
     //check arg
@@ -45,17 +45,12 @@ int main(int argc, char* argv[]) {
     }
     int blocks = std::ceil(threads / 1024.0f);
     std::vector<int> hps_local(blocks);
-    uint8_t foundPwd_local[MAX_PWD_LENGTH];
     uint8_t * cudaHash;
-    uint8_t * foundPwd;
 
     cudaMalloc((void**)&hps, sizeof(int) * blocks);
     cudaMalloc((void**)&cudaHash, 16*sizeof(uint8_t));
-    cudaMalloc((void**)&foundPwd, MAX_PWD_LENGTH*sizeof(uint8_t));
 	
 	//INSERT FOR OFFSET 	//cudaMalloc((void**)&offset, sizeof(long long));
-	
-	std::printf("Program Start!");
 
     uint8_t md5Hash[16];
     MD5(reinterpret_cast<const uint8_t*>(passcode.data()), passcode.length(), md5Hash);
@@ -92,7 +87,7 @@ int main(int argc, char* argv[]) {
 	
 	//executing the kernel
 	//remember to set back to 1024 later
-    MD5BreakerKernel<<<blocks, 1024>>>(hps, cudaHash, foundPwd);
+    MD5BreakerKernel<<<blocks, 1024>>>(hps, cudaHash);
 
     cudaEventRecord(stop);
     cudaEventSynchronize(stop);
@@ -101,12 +96,10 @@ int main(int argc, char* argv[]) {
     cudaEventElapsedTime(&ms, start, stop);
 
     cudaMemcpy(hps_local.data(), hps, blocks*sizeof(int), cudaMemcpyDeviceToHost);
-    cudaMemcpy(&foundPwd_local, foundPwd, MAX_PWD_LENGTH*sizeof(uint8_t), cudaMemcpyDeviceToHost);
 	
 	//Freeing CUDA memory
 	cudaFree(hps);
 	cudaFree(cudaHash);
-	cudaFree(foundPwd);
 
     int hps_total = 0;
 
