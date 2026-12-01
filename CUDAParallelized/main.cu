@@ -36,7 +36,7 @@ int main(int argc, char* argv[]) {
 	*****************/
 
     uint64_t * hps;
-    int done_local;
+    unsigned int done_local = 0;
     //We need to set a number high enough to reach our intended password test limit
 	//INSERT FOR OFFSET 
 	//long sectionSize = 62^7
@@ -113,8 +113,8 @@ int main(int argc, char* argv[]) {
         ms += batch_ms;
         offset++;
         blocks -= max_blocks;
-        cudaMemcpy(&done_local, done, sizeof(int), cudaMemcpyDeviceToHost);
-        if(done_local == 1){
+        status = readMatchFlag(&done_local);
+        if (status != cudaSuccess || done_local != 0) {
             break;
         }
     }

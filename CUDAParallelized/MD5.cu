@@ -4,6 +4,13 @@
 #include <vector>
 #include "MD5.cuh"
 
+static __device__ unsigned int done = 0;
+
+//AI Assited: Reads the done flag and sends to CPU
+cudaError_t readMatchFlag(unsigned int* found) {
+    return cudaMemcpyFromSymbol(found, done, sizeof(*found));
+}
+
 //INSERT FOR OFFSET 
 //__global__ void MD5BreakerKernel(int * hps, long long offset, uint16_t * hashedPassword, uint8_t * foundPwd)
 __global__ void MD5BreakerKernel(uint64_t * hps, uint8_t * hashedPassword, long long offset)
@@ -24,7 +31,7 @@ __global__ void MD5BreakerKernel(uint64_t * hps, uint8_t * hashedPassword, long 
     wordToHash[9] = '\0';
 	int len = NULL;
 	//Check to the global value to confirm if we should continue or bypass most of the code here
-	if(done == 0) {
+	if (atomicAdd(&done, 0u) == 0u) {
 		
 		//CONSIDERATION: we could also look to pass in a tracking value if threadId matters don't reach far enough for us
 		//	STATUS: Not implemented yet ___ 
@@ -76,10 +83,8 @@ __global__ void MD5BreakerKernel(uint64_t * hps, uint8_t * hashedPassword, long 
 		print out the word here
 		set flag to kill event
 	************************************/
-	if(flag == 1){
+	if (flag && atomicCAS(&done, 0u, 1u) == 0u){
 		std::printf("Password Found! It is %s !\n",wordToHash);
-		//add this to if after finding password
-		done = 1;
 	}
 
 	
