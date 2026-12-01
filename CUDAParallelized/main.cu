@@ -4,7 +4,7 @@
 #include <vector>
 #include "MD5.cuh"
 
-#define MAX_PWD_LENGTH 3
+#define MAX_PWD_LENGTH 9
 int main(int argc, char* argv[]) {
 
     //check arg
@@ -87,7 +87,13 @@ int main(int argc, char* argv[]) {
 	
 	//executing the kernel
 	//remember to set back to 1024 later
-    MD5BreakerKernel<<<blocks, 1024>>>(hps, cudaHash);
+    long long offset = 0;
+    long long max_blocks = 2147483647;
+    while(blocks >= max_blocks){
+        MD5BreakerKernel<<<max_blocks, 1024>>>(hps, cudaHash, offset);
+        offset++;
+        blocks -= max_blocks;
+    }
 
     cudaEventRecord(stop);
     cudaEventSynchronize(stop);

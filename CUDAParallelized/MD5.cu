@@ -8,7 +8,7 @@ __device__ unsigned int done = 0;
 
 //INSERT FOR OFFSET 
 //__global__ void MD5BreakerKernel(int * hps, long long offset, uint16_t * hashedPassword, uint8_t * foundPwd)
-__global__ void MD5BreakerKernel(int * hps, uint8_t * hashedPassword)
+__global__ void MD5BreakerKernel(int * hps, uint8_t * hashedPassword, long long offset)
 {
 	//loading in the password Hash into shared memory in anticipation
 	__shared__ uint8_t passwordData[16];
@@ -23,13 +23,14 @@ __global__ void MD5BreakerKernel(int * hps, uint8_t * hashedPassword)
 	bool flag = 0;
 	bool hashed = false;
 	char wordToHash[10];
+    wordToHash[9] = '\0';
 	int len = NULL;
 	//Check to the global value to confirm if we should continue or bypass most of the code here
 	if(done == 0) {
 		
 		//CONSIDERATION: we could also look to pass in a tracking value if threadId matters don't reach far enough for us
 		//	STATUS: Not implemented yet ___ 
-		long long index = threadIdx.x + blockIdx.x*blockDim.x;
+		long long index = threadIdx.x + blockIdx.x*blockDim.x + offset * (blockDim.x + blockDim.x*gridDim.x);
 		
 		//INSERT FOR OFFSET 
 		//long long index = threadIdx.x + blockIdx.x*blockDim.x+offset;
@@ -254,7 +255,7 @@ __device__ void wordGen(long long uniqueNum, char *word, int& length){
 	for(int i = 0; i < digits; i++){
 		
 		int sel;
-		int rem = ((int)uniqueNum%62);
+		int rem = (int)(uniqueNum%62);
 		
 		if(rem<10) sel = (rem) + 48;
 		//this shifts the entry of i to align with char(65)=A [This is due to i needing to be 10+ to reach this
