@@ -43,6 +43,7 @@ int main(int argc, char* argv[]) {
     for(int i=1; i<= MAX_PWD_LENGTH; i++){
         threads += pow(62, i);
     }
+    long long blocks = (threads / 1024.0) +1
     std::vector<uint64_t> hps_local(2147483647);
     uint8_t * cudaHash;
 

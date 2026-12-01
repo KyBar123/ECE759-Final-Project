@@ -1,7 +1,7 @@
 //Kernel for our function, 
 #include <cstdint>
 
-__global__ void MD5BreakerKernel(int * hps, uint8_t * hashPassword, long long offset);
+__global__ void MD5BreakerKernel(uint64_t * hps, uint8_t * hashPassword, long long offset);
 
 __host__ __device__ void MD5(const uint8_t * data, size_t length, uint8_t hash[16]);
 

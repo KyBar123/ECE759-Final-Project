@@ -8,7 +8,7 @@ __device__ unsigned int done = 0;
 
 //INSERT FOR OFFSET 
 //__global__ void MD5BreakerKernel(int * hps, long long offset, uint16_t * hashedPassword, uint8_t * foundPwd)
-__global__ void MD5BreakerKernel(int * hps, uint8_t * hashedPassword, long long offset)
+__global__ void MD5BreakerKernel(uint64_t * hps, uint8_t * hashedPassword, long long offset)
 {
 	//loading in the password Hash into shared memory in anticipation
 	__shared__ uint8_t passwordData[16];
@@ -70,7 +70,7 @@ __global__ void MD5BreakerKernel(int * hps, uint8_t * hashedPassword, long long 
 	******************************/
 	const int blockHashes = __syncthreads_count(hashed);
 	if(threadIdx.x == 0){
-		hps[blockIdx.x] = blockHashes;
+		hps[blockIdx.x] += blockHashes;
 	}
 	
 	/************************************
