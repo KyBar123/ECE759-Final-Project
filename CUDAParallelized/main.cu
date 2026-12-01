@@ -4,7 +4,7 @@
 #include <vector>
 #include "MD5.cuh"
 
-#define MAX_PWD_LENGTH 12
+#define MAX_PWD_LENGTH 9
 int main(int argc, char* argv[]) {
 
     //check arg
@@ -14,19 +14,51 @@ int main(int argc, char* argv[]) {
     }
 
     std::string passcode = argv[1];
+	
+	
+	
+	//INSERT FOR OFFSET 
+	/****************
+		Writing up possible for loop set up:
+			long long limit = super large number
+			
+			Threads = X
+			Blocks = Y
+			sectionSize = X*Y;
+			
+			~~timing sections here~~
+			
+			for(int offset = 0; offset < limit; offset += sectionSize){
+				MD5BreakerKernel<<<blocks, 1024>>>(hps, offset, cudaHash, foundPwd);
+				if(foundPWD==!NULL) break;
+			}
+	
+	*****************/
 
-    int * hps;
-    //this will need to be updated based on MAX_PWD_LENGTH
-    int threads = 62+62*62+62*62*62;
-    int blocks = std::ceil((float)threads / 1024.0f);
-    std::vector<int> hps_local(blocks);
-    uint8_t foundPwd_local[MAX_PWD_LENGTH];
-    uint16_t * cudaHash;
-    uint8_t * foundPwd;
+    uint64_t * hps;
+    unsigned int done_local = 0;
+    //We need to set a number high enough to reach our intended password test limit
+	//INSERT FOR OFFSET 
+	//long sectionSize = 62^7
+    float threads = 0;
+    for(int i=1; i<= MAX_PWD_LENGTH; i++){
+        threads += pow(62, i);
+    }
+    long long blocks = (threads / 1024.0) +1;
+    constexpr int max_blocks = 4096;
+    std::vector<uint64_t> hps_local(max_blocks);
+    uint8_t * cudaHash;
 
-    cudaMalloc((void**)&hps, sizeof(int) * blocks);
-    cudaMalloc((void**)&cudaHash, 16*sizeof(uint16_t));
-    cudaMalloc((void**)&foundPwd, MAX_PWD_LENGTH*sizeof(uint8_t));
+    //AI ASSITED: HPS Calculation setup
+    const size_t hps_bytes = hps_local.size() * sizeof(hps_local[0]);
+    const cudaError_t hps_alloc = cudaMalloc((void**)&hps, hps_bytes);
+    if (hps_alloc != cudaSuccess) {
+        std::cerr << "Could not allocate hash counters: " << cudaGetErrorString(hps_alloc) << '\n';
+        return 1;
+    }
+    cudaMalloc((void**)&cudaHash, 16*sizeof(uint8_t));
+	
+	//INSERT FOR OFFSET 	//cudaMalloc((void**)&offset, sizeof(long long));
 
     uint8_t md5Hash[16];
     MD5(reinterpret_cast<const uint8_t*>(passcode.data()), passcode.length(), md5Hash);
@@ -51,31 +83,52 @@ int main(int argc, char* argv[]) {
 	//also need to pull a string out of the hash
 	****************************************************/
 
-    cudaEvent_t start;
-    cudaEvent_t stop;
-    cudaEventCreate(&start);
-    cudaEventCreate(&stop);
+	//timing starts here
+    cudaEvent_t start = nullptr;
+    cudaEvent_t stop = nullptr;
+    cudaError_t status = cudaEventCreate(&start);
+    if (status == cudaSuccess) status = cudaEventCreate(&stop);
 
-    cudaEventRecord(start);
+    long long offset = 0;
+    uint64_t total_hashes = 0;
+    double ms = 0;
+    // AI ASSISTED: hash calculation and support for large passcodes
+    while (status == cudaSuccess && blocks >= max_blocks) {
+        status = cudaEventRecord(start);
+        if (status != cudaSuccess) break;
+        MD5BreakerKernel<<<max_blocks, 1024>>>(hps, cudaHash, offset);
+        status = cudaGetLastError();
+        if (status == cudaSuccess) status = cudaEventRecord(stop);
+        if (status == cudaSuccess) status = cudaEventSynchronize(stop);
+        float batch_ms = 0;
+        if (status == cudaSuccess) status = cudaEventElapsedTime(&batch_ms, start, stop);
+        if (status == cudaSuccess) {
+            status = cudaMemcpy(hps_local.data(), hps, hps_bytes, cudaMemcpyDeviceToHost);
+        }
+        if (status != cudaSuccess) break;
 
-    MD5BreakerKernel<<<blocks, 1024>>>(hps, cudaHash, foundPwd);
-
-    cudaEventRecord(stop);
-    cudaEventSynchronize(stop);
-
-    float ms;
-    cudaEventElapsedTime(&ms, start, stop);
-
-    cudaMemcpy(hps_local.data(), hps, blocks*sizeof(int), cudaMemcpyDeviceToHost);
-    cudaMemcpy(&foundPwd_local, foundPwd, MAX_PWD_LENGTH*sizeof(uint8_t), cudaMemcpyDeviceToHost);
-
-    int hps_total = 0;
-
-    for(int hp : hps_local){
-        hps_total += hp;
+        for (uint64_t hashes : hps_local) {
+            total_hashes += hashes;
+        }
+        ms += batch_ms;
+        offset++;
+        blocks -= max_blocks;
+        status = readMatchFlag(&done_local);
+        if (status != cudaSuccess || done_local != 0) {
+            break;
+        }
     }
 
-    hps_total = hps_total / ((int)ms/1000);
+    if (start) cudaEventDestroy(start);
+    if (stop) cudaEventDestroy(stop);
+    cudaFree(hps);
+    cudaFree(cudaHash);
+
+    if (status != cudaSuccess) {
+        std::cerr << "Could not measure hash throughput: " << cudaGetErrorString(status) << '\n';
+        return 1;
+    }
+    const double hps_total = ms > 0 ? total_hashes * 1000.0 / ms : 0.0;
     std::cout << "Execution Time: " << ms << std::endl;
     std::cout << "Hashes per Second: " << hps_total << std::endl;
      
