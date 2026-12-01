@@ -18,10 +18,6 @@ __global__ void MD5BreakerKernel(int * hps, uint8_t * hashedPassword)
 	}
 	__syncthreads();
 	
-	if(threadIdx.x==0){
-		std::printf("Loaded Hashed Password = %s \n",passwordData);
-	}
-	
 	//NOTE: I am setting up conditional for passing here 
 	//		as we will reference it outside of the done check later
 	bool flag = 0;
@@ -272,8 +268,6 @@ __device__ void wordGen(long long uniqueNum, char *word, int& length){
 		//drag to the next digit slot
 		uniqueNum = uniqueNum/62;
 	}
-	
-	std::printf("Word made = %s \n",word);
 	length = digits;
 	//we modified the original word, now we will check how that appears.
 }
