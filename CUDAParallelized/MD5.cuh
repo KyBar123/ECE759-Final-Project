@@ -1,5 +1,6 @@
 //Kernel for our function, 
 #include <cstdint>
+__device__ unsigned int done = 0;
 
 __global__ void MD5BreakerKernel(uint64_t * hps, uint8_t * hashPassword, long long offset);
 

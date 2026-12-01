@@ -4,8 +4,6 @@
 #include <vector>
 #include "MD5.cuh"
 
-__device__ unsigned int done = 0;
-
 //INSERT FOR OFFSET 
 //__global__ void MD5BreakerKernel(int * hps, long long offset, uint16_t * hashedPassword, uint8_t * foundPwd)
 __global__ void MD5BreakerKernel(uint64_t * hps, uint8_t * hashedPassword, long long offset)
