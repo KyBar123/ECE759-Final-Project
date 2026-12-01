@@ -70,7 +70,7 @@ __global__ void MD5BreakerKernel(uint64_t * hps, uint8_t * hashedPassword, long 
 	******************************/
 	const int blockHashes = __syncthreads_count(hashed);
 	if(threadIdx.x == 0){
-		hps[blockIdx.x] += blockHashes;
+		hps[blockIdx.x] = blockHashes;
 	}
 	
 	/************************************
