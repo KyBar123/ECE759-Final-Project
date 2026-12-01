@@ -35,7 +35,7 @@ int main(int argc, char* argv[]) {
 	
 	*****************/
 
-    int * hps;
+    uint64_t * hps;
     //We need to set a number high enough to reach our intended password test limit
 	//INSERT FOR OFFSET 
 	//long sectionSize = 62^7
@@ -43,11 +43,10 @@ int main(int argc, char* argv[]) {
     for(int i=1; i<= MAX_PWD_LENGTH; i++){
         threads += pow(62, i);
     }
-    int blocks = std::ceil(threads / 1024.0f);
-    std::vector<int> hps_local(blocks);
+    std::vector<uint64_t> hps_local(2147483647);
     uint8_t * cudaHash;
 
-    cudaMalloc((void**)&hps, sizeof(int) * blocks);
+    cudaMalloc((void**)&hps, sizeof(uint64_t) * 2147483647);
     cudaMalloc((void**)&cudaHash, 16*sizeof(uint8_t));
 	
 	//INSERT FOR OFFSET 	//cudaMalloc((void**)&offset, sizeof(long long));
@@ -107,13 +106,13 @@ int main(int argc, char* argv[]) {
 	cudaFree(hps);
 	cudaFree(cudaHash);
 
-    int hps_total = 0;
+    uint64_t hps_total = 0;
 
-    for(int hp : hps_local){
+    for(uint64_t hp : hps_local){
         hps_total += hp;
     }
 
-    hps_total = (int)((float)hps_total / (ms/1000.0));
+    hps_total = (uint64_t)((float)hps_total / (ms/1000.0));
     std::cout << "Execution Time: " << ms << std::endl;
     std::cout << "Hashes per Second: " << hps_total << std::endl;
      
