@@ -46,7 +46,7 @@ int main(int argc, char* argv[]) {
     unsigned long long charLimit = halfCharLimit * halfCharLimit;
     #pragma omp parallel num_threads (numThreads)
     {
-        #pragma omp for schedule (dynamic, 100000)
+        #pragma omp for schedule (dynamic, 10)
         for(unsigned long long i = 0; i < charLimit; i++){
             //if (!flag) { //Get rid of the work for the thread if a previous one made the match
                 uint8_t comp[16];
