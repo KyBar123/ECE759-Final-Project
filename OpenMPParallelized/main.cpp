@@ -44,9 +44,7 @@ int main(int argc, char* argv[]) {
 	bool flag = 0;
     unsigned long long halfCharLimit = 62*62*62*62*62;
     unsigned long long charLimit = halfCharLimit * halfCharLimit;
-    #pragma omp parallel num_threads (numThreads)
-    {
-        #pragma omp for schedule (dynamic, 10000)
+        #pragma omp for num_threads (numThreads) schedule (dynamic, 10000)
         for(unsigned long long i = 0; i < charLimit; i++){
             //if (!flag) { //Get rid of the work for the thread if a previous one made the match
                 uint8_t comp[16];
@@ -69,7 +67,6 @@ int main(int argc, char* argv[]) {
             #pragma omp cancellation point for
             //}   
         }
-    }
 	
 	if(!flag) std::cout << "Password NOT Found!\n"; 
 		
